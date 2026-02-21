@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checklist Internato Exército</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: url('fundo.jpg') no-repeat center center fixed;
+    background-size: cover;
+    margin: 0;
+    padding: 20px;
+}
+
+.container {
+    background: rgba(255,255,255,0.97);
+    padding: 30px;
+    border-radius: 15px;
+    max-width: 1000px;
+    margin: auto;
+}
+
+h1 {
+    text-align: center;
+    font-size: 34px;
+    margin-bottom: 10px;
+}
+
+.counter {
+    text-align: center;
+    font-size: 20px;
+    margin-bottom: 10px;
+    font-weight: bold;
+}
+
+.progress-container {
+    background: #ddd;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.progress-bar {
+    height: 22px;
+    background: #2f5d3b;
+    width: 0%;
+    transition: 0.3s;
+}
+
+.section {
+    margin-bottom: 30px;
+}
+
+.section h2 {
+    background-color: #2f5d3b;
+    color: white;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 22px;
+}
+
+.item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 6px 0;
+    font-size: 18px;
+}
+
+.item-left {
+    display: flex;
+    align-items: center;
+}
+
+input[type="checkbox"] {
+    margin-right: 12px;
+    transform: scale(1.3);
+}
+
+input[type="number"] {
+    width: 70px;
+    padding: 5px;
+    font-size: 16px;
+}
+
+button {
+    background: #8b0000;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    font-size: 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 15px;
+}
+
+button:hover {
+    background: #a80000;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Itens para o Internato do Exército</h1>
+
+<div class="counter" id="counter">0 / 0 itens comprados</div>
+
+<div class="progress-container">
+<div class="progress-bar" id="progressBar"></div>
+</div>
+
+<div id="lista"></div>
+
+<button onclick="limparTudo()">Limpar Tudo</button>
+
+</div>
+
+<script>
+
+const categorias = {
+"Higiene Pessoal": [
+["sabonete","Sabonete"],
+["shampoo","Shampoo"],
+["desodorante","Desodorante"],
+["cremebarbear","Creme de Barbear"],
+["prestobarba","Prestobarba"],
+["papel","Papel Higiênico"],
+["talco","Talco para os Pés"],
+["pomada","Pomada Hipoglós"],
+["fiodental","Fio Dental"],
+["protetor","Protetor Solar"],
+["repelente","Repelente"],
+["antialergico","Antialérgico"],
+["soro","Soro Fisiológico"],
+["melatonina","Melatonina"]
+],
+
+"Roupas, Cama e Acessórios": [
+["cuecas","Cuecas"],
+["meias","Meias"],
+["shorttermico","Short Térmico (2x)"],
+["tenis","Tênis de Corrida Preto"],
+["cordao","Cordão Verde ou Preto"],
+["coberta","Coberta"],
+["travesseiro","Travesseiro"],
+["colcha","Colcha de Cama"],
+["lencol","Lençol"]
+],
+
+"Organização e Lavanderia": [
+["cabides","Cabides (8x)"],
+["organizador","Organizador de Armário"],
+["prendedor","Prendedor de Roupa"],
+["sabaoPo","Sabão em Pó"],
+["sabaoBarra","Sabão em Barra"],
+["amaciante","Amaciante"]
+],
+
+"Para o Coturno": [
+["graxa","Graxa Preta"],
+["escovaGraxa","Escova para Passar Graxa"],
+["escovaLustrar","Escova para Lustrar"]
+],
+
+"Utilidades e Material": [
+["cadeado","Cadeado de Armário"],
+["lanternaCabeca","Lanterna de Testa"],
+["lanternaMao","Lanterna de Mão"],
+["extensao","Extensão para Carregar Celular"],
+["fita","Fita Isolante"],
+["kitCostura","Kit Costura (Agulha, Linha, Tesoura)"],
+["caderno","Caderno"],
+["lapis","Lápis, Borracha, Caneta"],
+["mochila","Mochila"]
+]
+};
+
+const lista = document.getElementById("lista");
+
+for (let categoria in categorias) {
+    lista.innerHTML += `<div class="section"><h2>${categoria}</h2>`;
+    
+    categorias[categoria].forEach(item => {
+        lista.innerHTML += `
+        <div class="item">
+            <div class="item-left">
+                <input type="checkbox" id="${item[0]}">
+                <label for="${item[0]}">${item[1]}</label>
+            </div>
+            <input type="number" id="q_${item[0]}" placeholder="Qtd">
+        </div>
+        `;
+    });
+
+    lista.innerHTML += `</div>`;
+}
+
+const checkboxes = document.querySelectorAll("input[type='checkbox']");
+const numbers = document.querySelectorAll("input[type='number']");
+const progressBar = document.getElementById("progressBar");
+const counter = document.getElementById("counter");
+
+function updateProgress() {
+    let total = checkboxes.length;
+    let checked = 0;
+
+    checkboxes.forEach(box => {
+        if (box.checked) checked++;
+    });
+
+    let percent = (checked / total) * 100;
+    progressBar.style.width = percent + "%";
+    counter.innerText = `${checked} / ${total} itens comprados`;
+}
+
+checkboxes.forEach(box => {
+    const saved = localStorage.getItem(box.id);
+    if (saved === "true") box.checked = true;
+
+    box.addEventListener("change", () => {
+        localStorage.setItem(box.id, box.checked);
+        updateProgress();
+    });
+});
+
+numbers.forEach(num => {
+    const saved = localStorage.getItem(num.id);
+    if (saved) num.value = saved;
+
+    num.addEventListener("input", () => {
+        localStorage.setItem(num.id, num.value);
+    });
+});
+
+function limparTudo() {
+    if (confirm("Tem certeza que deseja limpar tudo?")) {
+        localStorage.clear();
+        location.reload();
+    }
+}
+
+updateProgress();
+
+</script>
+
+</body>
+</html>
